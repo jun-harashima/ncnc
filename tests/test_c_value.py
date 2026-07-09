@@ -1,6 +1,7 @@
 import pandas as pd
-from ncnc.c_value import _get_longer_ngrams, calc_c_value
 from pandas.testing import assert_frame_equal
+
+from ncnc.c_value import _get_longer_ngrams, calc_c_value
 
 
 def test_calc_c_value() -> None:
