@@ -1,14 +1,8 @@
-FROM ubuntu:22.04
-
-RUN apt update -y \
-    && apt install -y python3 python3-dev python3-pip \
-    && rm -rf /var/lib/apt/lists
+FROM ghcr.io/astral-sh/uv:python3.12-bookworm
 
 WORKDIR /work
-COPY pyproject.toml poetry.lock ./
+COPY pyproject.toml uv.lock ./
 
-RUN pip3 install -U pip \
-    && pip3 install poetry \
-    && poetry install
+RUN uv sync --frozen --no-install-project
 
 CMD ["/bin/bash"]

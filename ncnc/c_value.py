@@ -3,8 +3,9 @@ import re
 from typing import List
 
 import pandas as pd
-from ncnc.logging import logger
 from tqdm import tqdm
+
+from ncnc.logging import logger
 
 
 def calc_c_value(df: pd.DataFrame) -> pd.DataFrame:

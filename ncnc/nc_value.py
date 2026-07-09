@@ -2,8 +2,9 @@ import re
 from typing import Dict
 
 import pandas as pd
-from ncnc.logging import logger
 from tqdm import tqdm
+
+from ncnc.logging import logger
 
 
 def calc_nc_value(df: pd.DataFrame, n: int = 100) -> pd.DataFrame:
@@ -20,7 +21,8 @@ def _extract_context(df: pd.DataFrame, n: int = 100) -> Dict[str, float]:
 
     n = min(n, len(df))
 
-    # use the top candidate terms from the C-value list as pseudo real terms (see 3.4 in the paper)
+    # use the top candidate terms from the C-value list as pseudo real terms
+    # (see 3.4 in the paper)
     df = df.sort_values(by="c-value", ascending=False)[:n]
 
     # ngram => "basal cell carcinoma"
@@ -67,7 +69,7 @@ def _extract_context(df: pd.DataFrame, n: int = 100) -> Dict[str, float]:
     return context_to_weight
 
 
-def replaced_string(match: re.Match) -> str:
+def replaced_string(match: re.Match[str]) -> str:
     if not match.group(0).startswith(" "):
         return "[term] "
     elif not match.group(0).endswith(" "):

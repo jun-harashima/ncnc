@@ -1,7 +1,8 @@
 import pandas as pd
+from pandas.testing import assert_series_equal
+
 from ncnc.c_value import calc_c_value
 from ncnc.nc_value import _extract_context, calc_nc_value
-from pandas.testing import assert_series_equal
 
 
 def test_calc_nc_value() -> None:

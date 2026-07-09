@@ -15,11 +15,14 @@ remove-image:
 remove-container:
 	docker rm -f $(CONTAINER_NAME)
 
-pytest:
-	env PYTHONPATH=. poetry run pytest -vv
+test:
+	uv run pytest -vv
 
-pysen-lint:
-	poetry run pysen run lint
+lint:
+	uv run ruff check .
+	uv run ruff format --check .
+	uv run mypy
 
-pysen-format:
-	poetry run pysen run format
+format:
+	uv run ruff check --fix .
+	uv run ruff format .
