@@ -1,5 +1,5 @@
 import re
-from typing import Dict
+from typing import Dict, List
 
 import pandas as pd
 from tqdm import tqdm
@@ -10,8 +10,12 @@ from ncnc.logging import logger
 def calc_nc_value(df: pd.DataFrame, n: int = 100) -> pd.DataFrame:
     logger.info('started setting df["nc-value"]')
     context_to_weight = _extract_context(df, n)
+    ngram_to_f = dict(zip(df.index, df["f(a)"].tolist()))
     df["nc-value"] = [
-        _calc_nc_value(df, ngram, context_to_weight) for ngram in tqdm(df.index)
+        _calc_nc_value(ngram, c_value, longer_ngrams, ngram_to_f, context_to_weight)
+        for ngram, c_value, longer_ngrams in zip(
+            tqdm(df.index), df["c-value"].tolist(), df["longer ngrams"].tolist()
+        )
     ]
     return df
 
@@ -79,15 +83,22 @@ def replaced_string(match: re.Match[str]) -> str:
 
 
 def _calc_nc_value(
-    df: pd.DataFrame, ngram: str, context_to_weight: Dict[str, float]
+    ngram: str,
+    c_value: float,
+    longer_ngrams: List[str],
+    ngram_to_f: Dict[str, int],
+    context_to_weight: Dict[str, float],
 ) -> float:
     total_weight = 0.0
 
-    for context, weight in context_to_weight.items():
-        longer_ngram = context.replace("[term]", ngram)
-        for _longer_ngram in df.loc[ngram]["longer ngrams"]:
-            if longer_ngram in _longer_ngram:
-                total_weight += df.loc[_longer_ngram]["f(a)"] * weight
+    # Contexts occur only in longer ngrams, so most ngrams, which have no longer
+    # ngrams, can skip the loop over all the contexts.
+    if longer_ngrams:
+        for context, weight in context_to_weight.items():
+            longer_ngram = context.replace("[term]", ngram)
+            for _longer_ngram in longer_ngrams:
+                if longer_ngram in _longer_ngram:
+                    total_weight += ngram_to_f[_longer_ngram] * weight
 
-    nc_value: float = 0.8 * df.loc[ngram]["c-value"] + 0.2 * total_weight
+    nc_value: float = 0.8 * c_value + 0.2 * total_weight
     return nc_value
