@@ -43,19 +43,32 @@ def test_calc_c_value() -> None:
 
 
 def test__get_longer_ngrams() -> None:
-    ngrams = ["aa bb", "aa bb cc", "cc aa bb", "cc dd aa", "dd aa"]
+    ngrams = [
+        "aa",
+        "aa bb",
+        "aa bb cc",
+        "cc aa bb",
+        "cc dd aa",
+        "dd aa",
+        "a bb",
+        "dd a",
+    ]
+    assert _get_longer_ngrams(ngrams) == {
+        "aa": ["aa bb", "aa bb cc", "cc aa bb", "cc dd aa", "dd aa"],
+        "aa bb": ["aa bb cc", "cc aa bb"],
+        "aa bb cc": [],
+        "cc aa bb": [],
+        "cc dd aa": [],
+        "dd aa": ["cc dd aa"],
+        # "a bb" and "dd a" are not parts of "aa bb" and "dd aa" as words
+        "a bb": [],
+        "dd a": [],
+    }
 
-    longer_ngrams = _get_longer_ngrams(ngrams, "aa")
-    assert longer_ngrams == ["aa bb", "aa bb cc", "cc aa bb", "cc dd aa", "dd aa"]
 
-    longer_ngrams = _get_longer_ngrams(ngrams, "aa bb")
-    assert longer_ngrams == ["aa bb cc", "cc aa bb"]
-
-    longer_ngrams = _get_longer_ngrams(ngrams, "dd aa")
-    assert longer_ngrams == ["cc dd aa"]
-
-    longer_ngrams = _get_longer_ngrams(ngrams, "a bb")
-    assert longer_ngrams == []
-
-    longer_ngrams = _get_longer_ngrams(ngrams, "dd a")
-    assert longer_ngrams == []
+def test__get_longer_ngrams_with_repeated_ngram() -> None:
+    # "aa" occurs twice in "aa bb aa", which is still counted once
+    assert _get_longer_ngrams(["aa", "aa bb aa"]) == {
+        "aa": ["aa bb aa"],
+        "aa bb aa": [],
+    }
