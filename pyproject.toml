@@ -1,6 +1,6 @@
 [project]
 name = "ncnc"
-version = "1.0.1"
+version = "1.0.2"
 description = "An implementation of C-value and NC-value methods"
 authors = [{ name = "Jun Harashima" }]
 license = { text = "MIT" }
